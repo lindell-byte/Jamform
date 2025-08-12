@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Project Folder Creator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff8c00 0%, #ff6347 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .form-container {
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="text"], 
+        input[type="email"], 
+        input[type="date"], 
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            background: white;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        /* Custom select styling */
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        input[type="text"]:focus, 
+        input[type="email"]:focus, 
+        input[type="date"]:focus, 
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #ff8c00;
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff8c00 0%, #ff6347 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 140, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Auth bar */
+        .auth-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #fff8e1;
+            border: 1px solid #ffe0b2;
+            color: #7a4f01;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 16px 30px 0 30px;
+        }
+        .auth-actions { display: flex; gap: 8px; }
+        .btn-auth {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-auth.secondary { background: #6c757d; }
+        .hidden { display: none !important; }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff8c00;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result-details {
+            background: rgba(255,255,255,0.7);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #0d47a1;
+        }
+
+        .info-box strong {
+            color: #1565c0;
+        }
+
+        .file-upload-area {
+            position: relative;
+            border: 2px dashed #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: #ff8c00;
+            background: #fff8f0;
+        }
+
+        .file-upload-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-icon {
+            font-size: 24px;
+        }
+
+        .file-upload-text span:nth-child(2) {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .file-upload-text small {
+            color: #666;
+            font-size: 12px;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-list {
+            margin-top: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .file-item span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .file-remove:hover {
+            background: #c82333;
+        }
+
+        .info-message {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 6px;
+            color: #0c5460;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .info-icon {
+            font-size: 16px;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .date-input-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .date-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .date-separator {
+            color: #666;
+            font-weight: 500;
+            padding: 0 5px;
+            margin-bottom: 12px;
+            white-space: nowrap;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff6347;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffe4e1;
+        }
+
+        /* Invoice Section Styles */
+        .invoice-section {
+            border: 2px solid #e8f4fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f8fcff;
+            position: relative;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .invoice-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0066cc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remove-invoice-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .remove-invoice-btn:hover {
+            background: #c82333;
+        }
+
+        .invoice-subsection {
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .subsection-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .add-more-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-more-btn:hover {
+            background: #218838;
+        }
+
+        .currency-highlight {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        @media (max-width: 600px) {
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .date-range {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .date-separator {
+                text-align: center;
+                margin: 5px 0;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Safety Project Creator</h1>
+            <p>Create organized project folders with automatic ID generation</p>
+        </div>
+        <div class="auth-bar" id="authBar">
+            <div id="authStatusText">🔒 Please sign in with your Microsoft account to use this form.</div>
+            <div class="auth-actions">
+                <button type="button" id="btnSignIn" class="btn-auth">Sign in</button>
+                <button type="button" id="btnSignOut" class="btn-auth secondary hidden">Sign out</button>
+            </div>
+        </div>
+
+        <div class="form-container" id="formContainer" style="display:none;">
+            <div class="info-box">
+                <strong>Naming Format:</strong> S25XXX. Client Name Project Name Location Month Year Manager Initials<br>
+                <strong>Example:</strong> S25440. Proactiv Harry Potter Exhibition AD July 25 PC
+            </div>
+
+            <form id="safetyProjectForm">
+                <!-- User Information Section -->
+                <div class="section-title">👤 User Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userName">Name *</label>
+                        <input type="text" id="userName" name="userName" required 
+                               placeholder="e.g., John Smith">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userTitle">Title *</label>
+                        <input type="text" id="userTitle" name="userTitle" required 
+                               placeholder="e.g., Safety Manager">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="companyName">Company Name *</label>
+                        <input type="text" id="companyName" name="companyName" required 
+                               placeholder="e.g., ABC Safety Solutions">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userEmail">Email *</label>
+                        <input type="email" id="userEmail" name="userEmail" required 
+                               placeholder="e.g., john.smith@company.com">
+                    </div>
+                </div>
+
+                <!-- Service Information Section -->
+                <div class="section-title">🛠️ Service Information</div>
+
+                <div class="form-group">
+                    <label for="serviceType">Which of Our Services Does This Most Align with? *</label>
+                    <select id="serviceType" name="serviceType" required>
+                        <option value="">Select Service</option>
+                        <option value="Training (JAM Training)">Training (JAM Training)</option>
+                        <option value="Project Management and Events Staffing (JAM Safety)">Project Management and Events Staffing (JAM Safety)</option>
+                        <option value="Recruitment (JAM People)">Recruitment (JAM People)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workedWithJAM">Have you worked with JAM before? *</label>
+                        <select id="workedWithJAM" name="workedWithJAM" required>
+                            <option value="">Select Option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fillingOutFor">Are you Filling This Out On Behalf Of? *</label>
+                        <select id="fillingOutFor" name="fillingOutFor" required>
+                            <option value="">Select Option</option>
+                            <option value="Company">Company</option>
+                            <option value="JAM">JAM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- JAM Account Manager Field (Always Visible) -->
+                <div class="form-group">
+                    <label for="jamAccountManager">JAM Account Manager (if applicable)</label>
+                    <input type="text" id="jamAccountManager" name="jamAccountManager" 
+                           placeholder="e.g., John Smith (leave blank if not applicable)">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmedDates">Do You Have Confirmed Dates? *</label>
+                    <select id="confirmedDates" name="confirmedDates" required>
+                        <option value="">Select Option</option>
+                        <option value="Yes">Yes - I have confirmed dates</option>
+                        <option value="No">No - I have expected dates</option>
+                    </select>
+                </div>
+
+                <!-- Project Dates Section (Always Visible) -->
+                <div class="section-title">📅 Project Dates</div>
+                
+                <div class="info-message">
+                    <span class="info-icon">💡</span>
+                    <span>Please fill out at least one date range. If you don't have all dates yet, fill out what you know. For single-day events, use the same date for start and end.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="buildStartDate">Build Phase</label>
+                    <div class="date-range">
+                        <div class="date-input-group">
+                            <label class="date-label">Start Date</label>
+                            <input type="date" id="buildStartDate" name="buildStartDate">
+                        </div>
+                        <div class="date-separator">to</div>
+                        <div class="date-input-group">
+                            <label class="date-label">End Date</label>
+                            <input type="date" id="buildEndDate" name="buildEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="liveStartDate">Live Phase</label>
+                    <div class="date-range">
+                        <div class="date-input-group">
+                            <label class="date-label">Start Date</label>
+                            <input type="date" id="liveStartDate" name="liveStartDate">
+                        </div>
+                        <div class="date-separator">to</div>
+                        <div class="date-input-group">
+                            <label class="date-label">End Date</label>
+                            <input type="date" id="liveEndDate" name="liveEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="deRigStartDate">De-Rig Phase</label>
+                    <div class="date-range">
+                        <div class="date-input-group">
+                            <label class="date-label">Start Date</label>
+                            <input type="date" id="deRigStartDate" name="deRigStartDate">
+                        </div>
+                        <div class="date-separator">to</div>
+                        <div class="date-input-group">
+                            <label class="date-label">End Date</label>
+                            <input type="date" id="deRigEndDate" name="deRigEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Upload Section (Always Visible) -->
+                <div class="form-group">
+                    <label for="projectDocuments">Upload Project Documents (Optional)</label>
+                    <div class="info-message">
+                        <span class="info-icon">💡</span>
+                        <span>Upload any documents relevant to the project. This is optional.</span>
+                    </div>
+                    <div class="file-upload-area">
+                        <input type="file" id="projectDocuments" name="projectDocuments" 
+                               multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.ppt,.pptx,.jpg,.jpeg,.png,.zip">
+                        <div class="file-upload-text">
+                            <span class="upload-icon">📁</span>
+                            <span>Click to browse or drag files here</span>
+                            <small>Supported formats: PDF, Word, Excel, PowerPoint, Images, ZIP</small>
+                        </div>
+                    </div>
+                    <div id="fileList" class="file-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="requiresOnsitePerson">Does This Project Require an on-site person on this project? *</label>
+                    <select id="requiresOnsitePerson" name="requiresOnsitePerson" required>
+                        <option value="">Select Option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <!-- Project Information Section -->
+                <div class="section-title">📁 Project Information</div>
+
+                <div class="form-group">
+                    <label for="clientName">Client Name *</label>
+                    <input type="text" id="clientName" name="clientName" required 
+                           placeholder="e.g., Proactiv">
+                </div>
+
+                <div class="form-group">
+                    <label for="projectName">Project Name *</label>
+                    <input type="text" id="projectName" name="projectName" required 
+                           placeholder="e.g., Harry Potter Exhibition">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Location *</label>
+                        <input type="text" id="location" name="location" required 
+                               placeholder="e.g., AD (Abu Dhabi)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectMonth">Project Start Month *</label>
+                        <select id="projectMonth" name="projectMonth" required>
+                            <option value="">Select Month</option>
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountManager">Account Manager Initials *</label>
+                    <input type="text" id="accountManager" name="accountManager" required 
+                           placeholder="e.g., PC" maxlength="5">
+                </div>
+
+                <!-- Invoice Section -->
+                <div class="section-title">💰 Invoice</div>
+                
+                <div class="info-message">
+                    <span class="info-icon">💼</span>
+                    <span>Add invoice details that will be automatically populated in the Excel template. Click "Add More" to add additional invoice items.</span>
+                </div>
+
+                <!-- Currency Selection (Global for all invoices) -->
+                <div class="currency-highlight">
+                    <div class="form-group">
+                        <label for="projectCurrency">💰 Currency *</label>
+                        <select id="projectCurrency" name="projectCurrency" required>
+                            <option value="">Select Currency</option>
+                            <option value="PHP">PHP - Philippine Peso</option>
+                            <option value="AED" selected>AED - United Arab Emirates Dirham</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="SAR">SAR - Saudi Riyal</option>
+                            <option value="SGD">SGD - Singapore Dollar</option>
+                            <option value="USD">USD - United States Dollar</option>
+                        </select>
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            💡 This currency will apply to all invoice items in this project
+                        </div>
+                    </div>
+                </div>
+
+                <div id="invoiceContainer">
+                    <!-- First invoice item (always present) -->
+                    <div class="invoice-section" data-invoice-index="0">
+                        <div class="invoice-header">
+                            <div class="invoice-title">
+                                📋 Invoice Item #1
+                            </div>
+                        </div>
+
+                        <!-- Details Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">📝 Details</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="roleService_0">Role/Service</label>
+                                    <input type="text" id="roleService_0" name="roleService_0" 
+                                           placeholder="e.g., Safety Officer">
+                                </div>
+                                <div class="form-group">
+                                    <label for="department_0">Department</label>
+                                    <input type="text" id="department_0" name="department_0" 
+                                           placeholder="e.g., Safety">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="personnelSupplier_0">Name of Personnel/Supplier</label>
+                                <input type="text" id="personnelSupplier_0" name="personnelSupplier_0" 
+                                       placeholder="e.g., John Smith or ABC Company">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="detailsStartDate_0">Start Date</label>
+                                    <input type="date" id="detailsStartDate_0" name="detailsStartDate_0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="detailsEndDate_0">End Date</label>
+                                    <input type="date" id="detailsEndDate_0" name="detailsEndDate_0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JAM Cost Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">💰 JAM Cost</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fixedIncomingDayRate_0">Fixed Incoming Day Rate</label>
+                                    <input type="number" id="fixedIncomingDayRate_0" name="fixedIncomingDayRate_0" 
+                                           placeholder="e.g., 250" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="noPaxTerms_0">No. of Pax/Terms</label>
+                                    <input type="text" id="noPaxTerms_0" name="noPaxTerms_0" 
+                                           placeholder="e.g., 2 people or Monthly">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JAM Income Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">📈 JAM Income</div>
+                            <div class="form-group">
+                                <label for="fixedOutgoingDayRate_0">Fixed Outgoing Day Rate</label>
+                                <input type="number" id="fixedOutgoingDayRate_0" name="fixedOutgoingDayRate_0" 
+                                       placeholder="e.g., 300" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-more-btn" id="addMoreBtn">
+                    ➕ Add More Item
+                </button>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    🚀 Create Safety Project Folder
+                </button>
+            </form>
+
+            <div class="loading" id="loadingDiv">
+                <div class="spinner"></div>
+                <p>Creating project folder and populating Excel template...</p>
+            </div>
+
+            <div class="result" id="resultDiv">
+                <h3 id="resultTitle"></h3>
+                <p id="resultMessage"></p>
+                <div class="result-details" id="resultDetails"></div>
+                <button class="reset-btn" onclick="resetForm()">Create Another Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MSAL.js (Microsoft Authentication Library) -->
+    <script src="https://alcdn.msauth.net/browser/2.38.4/js/msal-browser.min.js" crossorigin="anonymous"></script>
+    <script>
+        // MSAL Authentication Setup — replace placeholders with your Azure AD app values
+        const msalConfig = {
+            auth: {
+                clientId: "a8eca6df-fa04-40fa-b1ab-eeba42640060",
+                authority: "https://login.microsoftonline.com/1dd4b9c8-8bba-4896-b324-c60a34dd3fff",
+                redirectUri: window.location.origin + window.location.pathname
+            },
+            cache: {
+                cacheLocation: "localStorage",
+                storeAuthStateInCookie: true
+            }
+        };
+
+        const loginRequest = { scopes: ["openid", "profile", "email", "User.Read"] };
+
+        window.msalInstance = null;
+        window.currentAccount = null;
+        window.lastAuthResult = null;
+
+        function msalSelectAccount() {
+            const accounts = window.msalInstance.getAllAccounts();
+            if (accounts && accounts.length > 0) {
+                window.currentAccount = accounts[0];
+                window.msalInstance.setActiveAccount(window.currentAccount);
+            } else {
+                window.currentAccount = null;
+            }
+        }
+
+        function updateAuthUI() {
+            const formContainer = document.getElementById('formContainer');
+            const authStatusText = document.getElementById('authStatusText');
+            const btnSignIn = document.getElementById('btnSignIn');
+            const btnSignOut = document.getElementById('btnSignOut');
+
+            if (window.currentAccount) {
+                const name = window.currentAccount.name || window.currentAccount.username || 'Signed in';
+                const claims = window.currentAccount.idTokenClaims || {};
+                const email = claims.preferred_username || (Array.isArray(claims.emails) ? claims.emails[0] : '') || window.currentAccount.username || '';
+                if (authStatusText) authStatusText.textContent = `✅ Signed in as ${name}${email ? ' (' + email + ')' : ''}`;
+                if (btnSignIn) btnSignIn.classList.add('hidden');
+                if (btnSignOut) btnSignOut.classList.remove('hidden');
+                if (formContainer) formContainer.style.display = 'block';
+
+                // Prefill name and email if present
+                const nameInput = document.getElementById('userName');
+                const emailInput = document.getElementById('userEmail');
+                if (nameInput && !nameInput.value) nameInput.value = name;
+                if (emailInput && !emailInput.value && email) emailInput.value = email;
+            } else {
+                if (authStatusText) authStatusText.textContent = '🔒 Please sign in with your Microsoft account to use this form.';
+                if (btnSignIn) btnSignIn.classList.remove('hidden');
+                if (btnSignOut) btnSignOut.classList.add('hidden');
+                if (formContainer) formContainer.style.display = 'none';
+            }
+        }
+
+        async function signIn() {
+            try {
+                const result = await window.msalInstance.loginPopup(loginRequest);
+                window.lastAuthResult = result;
+                window.currentAccount = result.account;
+                window.msalInstance.setActiveAccount(window.currentAccount);
+                updateAuthUI();
+            } catch (e) {
+                console.error('MSAL login failed:', e);
+                alert('Sign-in failed. Please try again.');
+            }
+        }
+
+        function signOut() {
+            if (!window.currentAccount) return;
+            window.msalInstance.logoutPopup({ account: window.currentAccount }).then(() => {
+                window.currentAccount = null;
+                window.lastAuthResult = null;
+                updateAuthUI();
+            });
+        }
+
+        async function initializeAuth() {
+            if (!window.msal) return;
+            window.msalInstance = new msal.PublicClientApplication(msalConfig);
+            try {
+                const redirectResult = await window.msalInstance.handleRedirectPromise();
+                if (redirectResult) {
+                    window.lastAuthResult = redirectResult;
+                    window.currentAccount = redirectResult.account;
+                    window.msalInstance.setActiveAccount(window.currentAccount);
+                } else {
+                    msalSelectAccount();
+                }
+            } catch (e) {
+                console.error('MSAL redirect handling error:', e);
+            }
+            const btnSignIn = document.getElementById('btnSignIn');
+            const btnSignOut = document.getElementById('btnSignOut');
+            if (btnSignIn) btnSignIn.addEventListener('click', signIn);
+            if (btnSignOut) btnSignOut.addEventListener('click', signOut);
+            updateAuthUI();
+        }
+    </script>
+
+    <script>
+        // Minimal JavaScript - only essential functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Static form loaded');
+            if (window.msal && typeof initializeAuth === 'function') {
+                initializeAuth();
+            }
+            
+            var selectedFiles = [];
+            var fileInput = document.getElementById('projectDocuments');
+            var fileList = document.getElementById('fileList');
+            var accountManager = document.getElementById('accountManager');
+            var invoiceCounter = 1; // Start from 1 since we have invoice item #1
+
+            // Auto-uppercase account manager initials
+            if (accountManager) {
+                accountManager.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.toUpperCase();
+                });
+            }
+
+            // Simple file handling
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    selectedFiles = Array.from(e.target.files);
+                    updateFileList();
+                });
+            }
+
+            function updateFileList() {
+                if (fileList && selectedFiles.length > 0) {
+                    fileList.innerHTML = '';
+                    selectedFiles.forEach(function(file, index) {
+                        var fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        fileItem.innerHTML = '<span>' + file.name + ' (' + formatFileSize(file.size) + ')</span>';
+                        fileList.appendChild(fileItem);
+                    });
+                }
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                var k = 1024;
+                var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                var i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Add More Invoice Functionality
+            var addMoreBtn = document.getElementById('addMoreBtn');
+            var invoiceContainer = document.getElementById('invoiceContainer');
+
+            if (addMoreBtn) {
+                addMoreBtn.addEventListener('click', function() {
+                    addInvoiceItem();
+                });
+            }
+
+            function addInvoiceItem() {
+                var newInvoiceHTML = `
+                    <div class="invoice-section" data-invoice-index="${invoiceCounter}">
+                        <div class="invoice-header">
+                            <div class="invoice-title">
+                                📋 Invoice Item #${invoiceCounter + 1}
+                            </div>
+                            <button type="button" class="remove-invoice-btn" onclick="removeInvoiceItem(this)">
+                                ❌ Remove
+                            </button>
+                        </div>
+
+                        <!-- Details Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">📝 Details</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="roleService_${invoiceCounter}">Role/Service</label>
+                                    <input type="text" id="roleService_${invoiceCounter}" name="roleService_${invoiceCounter}" 
+                                           placeholder="e.g., Safety Officer">
+                                </div>
+                                <div class="form-group">
+                                    <label for="department_${invoiceCounter}">Department</label>
+                                    <input type="text" id="department_${invoiceCounter}" name="department_${invoiceCounter}" 
+                                           placeholder="e.g., Safety">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="personnelSupplier_${invoiceCounter}">Name of Personnel/Supplier</label>
+                                <input type="text" id="personnelSupplier_${invoiceCounter}" name="personnelSupplier_${invoiceCounter}" 
+                                       placeholder="e.g., John Smith or ABC Company">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="detailsStartDate_${invoiceCounter}">Start Date</label>
+                                    <input type="date" id="detailsStartDate_${invoiceCounter}" name="detailsStartDate_${invoiceCounter}">
+                                </div>
+                                <div class="form-group">
+                                    <label for="detailsEndDate_${invoiceCounter}">End Date</label>
+                                    <input type="date" id="detailsEndDate_${invoiceCounter}" name="detailsEndDate_${invoiceCounter}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JAM Cost Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">💰 JAM Cost</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fixedIncomingDayRate_${invoiceCounter}">Fixed Incoming Day Rate</label>
+                                    <input type="number" id="fixedIncomingDayRate_${invoiceCounter}" name="fixedIncomingDayRate_${invoiceCounter}" 
+                                           placeholder="e.g., 250" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="noPaxTerms_${invoiceCounter}">No. of Pax/Terms</label>
+                                    <input type="text" id="noPaxTerms_${invoiceCounter}" name="noPaxTerms_${invoiceCounter}" 
+                                           placeholder="e.g., 2 people or Monthly">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JAM Income Section -->
+                        <div class="invoice-subsection">
+                            <div class="subsection-title">📈 JAM Income</div>
+                            <div class="form-group">
+                                <label for="fixedOutgoingDayRate_${invoiceCounter}">Fixed Outgoing Day Rate</label>
+                                <input type="number" id="fixedOutgoingDayRate_${invoiceCounter}" name="fixedOutgoingDayRate_${invoiceCounter}" 
+                                       placeholder="e.g., 300" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                invoiceContainer.insertAdjacentHTML('beforeend', newInvoiceHTML);
+                invoiceCounter++;
+            }
+
+            // Auto-fill end dates when start dates are selected
+            var dateFields = [
+                {start: 'buildStartDate', end: 'buildEndDate'},
+                {start: 'liveStartDate', end: 'liveEndDate'},
+                {start: 'deRigStartDate', end: 'deRigEndDate'}
+            ];
+
+            dateFields.forEach(function(pair) {
+                var startField = document.getElementById(pair.start);
+                var endField = document.getElementById(pair.end);
+                if (startField && endField) {
+                    startField.addEventListener('change', function() {
+                        if (startField.value && !endField.value) {
+                            endField.value = startField.value;
+                        }
+                    });
+                }
+            });
+
+            // Form submission
+            var form = document.getElementById('safetyProjectForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // Enforce sign-in before submitting
+                    if (!window.currentAccount) {
+                        alert('Please sign in with your Microsoft account first.');
+                        return;
+                    }
+                    
+                    var submitBtn = document.getElementById('submitBtn');
+                    var loadingDiv = document.getElementById('loadingDiv');
+                    var resultDiv = document.getElementById('resultDiv');
+
+                    if (form && loadingDiv && resultDiv) {
+                        form.style.display = 'none';
+                        loadingDiv.style.display = 'block';
+                        resultDiv.style.display = 'none';
+
+                        var formData = new FormData();
+                        
+                        // Add all form fields
+                        var inputs = form.querySelectorAll('input, select, textarea');
+                        inputs.forEach(function(input) {
+                            if (input.type !== 'file' && input.value.trim() !== '') {
+                                formData.append(input.name, input.value);
+                            }
+                        });
+
+                        // Collect invoice data
+                        var invoices = [];
+                        var invoiceSections = document.querySelectorAll('.invoice-section');
+                        invoiceSections.forEach(function(section, index) {
+                            var invoice = {
+                                index: index,
+                                roleService: section.querySelector('[name^="roleService_"]')?.value || '',
+                                department: section.querySelector('[name^="department_"]')?.value || '',
+                                personnelSupplier: section.querySelector('[name^="personnelSupplier_"]')?.value || '',
+                                detailsStartDate: section.querySelector('[name^="detailsStartDate_"]')?.value || '',
+                                detailsEndDate: section.querySelector('[name^="detailsEndDate_"]')?.value || '',
+                                fixedIncomingDayRate: section.querySelector('[name^="fixedIncomingDayRate_"]')?.value || '',
+                                noPaxTerms: section.querySelector('[name^="noPaxTerms_"]')?.value || '',
+                                fixedOutgoingDayRate: section.querySelector('[name^="fixedOutgoingDayRate_"]')?.value || ''
+                            };
+                            invoices.push(invoice);
+                        });
+
+                        formData.append('invoices', JSON.stringify(invoices));
+                        formData.append('totalInvoices', invoices.length.toString());
+
+                        // Add file data
+if (selectedFiles.length > 0) {
+    selectedFiles.forEach(function(file, index) {
+        formData.append('file' + index, file);
+        formData.append('filename' + index, file.name);
+    });
+    formData.append('totalFiles', selectedFiles.length.toString());
+    formData.append('hasDocuments', 'Yes');
+} else {
+    formData.append('totalFiles', '0');
+    formData.append('hasDocuments', 'No');
+}
+
+                        formData.append('timestamp', new Date().toISOString());
+                        // Attach identity context
+                        try {
+                            formData.append('msal_username', window.currentAccount?.username || '');
+                            formData.append('msal_name', window.currentAccount?.name || '');
+                            const claims = window.currentAccount?.idTokenClaims || {};
+                            const email = claims.preferred_username || (Array.isArray(claims.emails) ? claims.emails[0] : '');
+                            formData.append('msal_email', email || '');
+                            if (typeof window.lastAuthResult?.idToken === 'string') {
+                                formData.append('msal_id_token', window.lastAuthResult.idToken);
+                            }
+                        } catch (err) {}
+                        formData.append('action', 'create_safety_project_folder');
+
+                        // WEBHOOK URL
+                        fetch('https://jamtransform.app.n8n.cloud/webhook/c07ca701-8cb6-4747-9ba4-90735bcbf8fc', {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(function(response) {
+                            return response.json();
+                        })
+                        .then(function(result) {
+                            loadingDiv.style.display = 'none';
+                            resultDiv.style.display = 'block';
+
+                            var resultTitle = document.getElementById('resultTitle');
+                            var resultMessage = document.getElementById('resultMessage');
+                            var resultDetails = document.getElementById('resultDetails');
+
+                            if (result.success) {
+                                resultDiv.className = 'result success';
+                                if (resultTitle) resultTitle.textContent = '✅ Success!';
+                                if (resultMessage) resultMessage.textContent = result.message;
+                                
+                                var details = 'Project ID: ' + (result.projectId || 'N/A') + '\n' +
+                                            'Client: ' + (result.clientName || 'N/A') + '\n' +
+                                            'Project: ' + (result.projectName || 'N/A') + '\n' +
+                                            'Location: ' + (result.location || 'N/A') + '\n' +
+                                            'Month: ' + (result.projectMonth || 'N/A') + '\n' +
+                                            'Manager: ' + (result.accountManager || 'N/A') + '\n' +
+                                            'Currency: ' + (result.projectCurrency || 'N/A') + '\n' +
+                                            'Folder: ' + (result.folderName || 'N/A') + '\n' +
+                                            'Invoice Items: ' + invoices.length + '\n' +
+                                            'Files Uploaded: ' + (selectedFiles.length > 0 ? selectedFiles.length + ' file(s)' : 'None');
+                                
+                                if (resultDetails) resultDetails.textContent = details;
+                            } else {
+                                resultDiv.className = 'result error';
+                                if (resultTitle) resultTitle.textContent = '❌ Error';
+                                if (resultMessage) resultMessage.textContent = result.message || 'Unknown error occurred';
+                                if (resultDetails) resultDetails.textContent = JSON.stringify(result, null, 2);
+                            }
+                        })
+                        .catch(function(error) {
+                            console.error('Form submission error:', error);
+                            loadingDiv.style.display = 'none';
+                            resultDiv.style.display = 'block';
+                            resultDiv.className = 'result error';
+                            
+                            var resultTitle = document.getElementById('resultTitle');
+                            var resultMessage = document.getElementById('resultMessage');
+                            var resultDetails = document.getElementById('resultDetails');
+                            
+                            if (resultTitle) resultTitle.textContent = '❌ Network Error';
+                            if (resultMessage) resultMessage.textContent = 'Failed to connect to the server. Please check your internet connection and try again.';
+                            if (resultDetails) resultDetails.textContent = error.message;
+                        });
+                    }
+                });
+            }
+
+            // Set current month as default
+            var projectMonth = document.getElementById('projectMonth');
+            if (projectMonth) {
+                var now = new Date();
+                var currentMonth = now.toLocaleString('default', { month: 'long' });
+                projectMonth.value = currentMonth;
+            }
+        });
+
+        // Global function to remove invoice items
+        function removeInvoiceItem(button) {
+            var invoiceSection = button.closest('.invoice-section');
+            if (invoiceSection) {
+                invoiceSection.remove();
+                updateInvoiceNumbers();
+            }
+        }
+
+        function updateInvoiceNumbers() {
+            var invoiceSections = document.querySelectorAll('.invoice-section');
+            invoiceSections.forEach(function(section, index) {
+                var title = section.querySelector('.invoice-title');
+                if (title) {
+                    title.textContent = '📋 Invoice Item #' + (index + 1);
+                }
+            });
+        }
+
+        // Reset form function
+        function resetForm() {
+            var form = document.getElementById('safetyProjectForm');
+            var loadingDiv = document.getElementById('loadingDiv');
+            var resultDiv = document.getElementById('resultDiv');
+            var fileList = document.getElementById('fileList');
+            var invoiceContainer = document.getElementById('invoiceContainer');
+            
+            if (form) {
+                form.reset();
+                form.style.display = 'block';
+                // Reset currency to AED default
+                var projectCurrency = document.getElementById('projectCurrency');
+                if (projectCurrency) {
+                    projectCurrency.value = 'AED';
+                }
+            }
+            if (loadingDiv) loadingDiv.style.display = 'none';
+            if (resultDiv) resultDiv.style.display = 'none';
+            if (fileList) fileList.innerHTML = '';
+            
+            // Reset to only one invoice item
+            if (invoiceContainer) {
+                var allInvoices = invoiceContainer.querySelectorAll('.invoice-section');
+                for (var i = 1; i < allInvoices.length; i++) {
+                    allInvoices[i].remove();
+                }
+                updateInvoiceNumbers();
+            }
+        }
+    </script>
+</body>
+</html>
